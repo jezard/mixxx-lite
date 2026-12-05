@@ -130,26 +130,29 @@ Prefer **inert UI over deletion** where removal is entangled:
       resources loaded from inside the app.
 - [x] UI prune: removed the effect/sampler/mic racks, deck 3-4 singletons,
       4-deck mixer/waveforms, sampler/effect settings and their toolbar
-      entries. Packaged app footprint fell from ~355 MB to **~227 MB**
-      (RSS ~420 MB → ~300 MB) on the host.
+      entries, and trimmed the toolbar and library sidebar (AutoDJ,
+      Recordings, History, non-Serato importers). Packaged app footprint fell
+      from ~355 MB to **~227–233 MB** (RSS ~420 MB → ~300 MB) on the host.
 - [x] Only the dark `LateNight` skin ships; Deere, Shade, Tango and the
       64-sampler variants were removed.
 - [ ] Test on the Air (macOS 12.2): audio, DVS with Flux, cue at 0:00,
       Serato crates, sleep/wake.
 - [ ] Next engine cuts: EffectsManager/effect units, RecordingManager,
-      AutoDJ processor, analysis scheduler; hide AutoDJ/Recordings in the
-      library sidebar.
+      AutoDJ processor, analysis scheduler. The corresponding UI and library
+      features are already gone.
 
 ## Current artifact (2026-12-05)
 
 ```text
-dist/Mixxx Lite.app          160 MB
-dist/Mixxx Lite.zip           60 MB
-sha256 3467d85191592d35b8c8d74d47cdab86e0c0d24b2557484cd81149e3d8d8146c
+dist/Mixxx Lite.app          147 MB
+dist/Mixxx Lite.zip           52 MB
+sha256 d28dfbf2d34e7fb92a5522d8879a28a7a298c415730468870ca2a469f54e7cb0
 ```
 
-Baseline RSS on the build host (iMac 5K, GL 2.1 fallback):
-**~410–435 MB** after startup. Expect lower on the Air's 1440×900 display.
+Baseline on the build host (iMac 5K, GL 2.1 fallback):
+**~300 MB RSS / ~233 MB physical footprint** after startup, down from
+~420 MB RSS / ~355 MB before the UI prune. Expect lower on the Air's
+1440×900 non-Retina display.
 
 ## Handoff: testing on the Air
 
@@ -204,7 +207,7 @@ effects engine, key/beat preference pages.
 | Waveform progress | `[Waveform] WaveformType = 20` (all-shader Simple; falls back to RGB on a GL 2.1 context) |
 | No beat grid | `[Waveform] beatGridAlpha = 0` |
 | Serato crates | `[Config] ShowSeratoLibrary = 1` (default) |
-| No samplers | `MIXXX_LITE` skips all sampler players; the racks are hidden |
+| No samplers | `MIXXX_LITE` skips all sampler players; the rack is removed |
 
 Settings directory (separate from the installed full Mixxx):
 
