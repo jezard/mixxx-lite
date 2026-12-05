@@ -146,7 +146,7 @@ Prefer **inert UI over deletion** where removal is entangled:
 ```text
 dist/Mixxx Lite.app          147 MB
 dist/Mixxx Lite.zip           52 MB
-sha256 d28dfbf2d34e7fb92a5522d8879a28a7a298c415730468870ca2a469f54e7cb0
+sha256 994f1676e4f8caf3148542f6fda10f2aa7f76941b555917ceb3a4fe42999d94f
 ```
 
 Baseline on the build host (iMac 5K, GL 2.1 fallback):
