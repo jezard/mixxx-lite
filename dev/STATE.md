@@ -124,6 +124,35 @@ Prefer **inert UI over deletion** where removal is entangled:
       4-deck, recording, microphone.
 - [ ] Measure RSS after each stage.
 
+## Handoff / autonomous plan (2026-12-05)
+
+The first full build is running in the background (`./dev/build-lite.sh`,
+background shell `sh_246005c13001n5pf0npDA4E8uU`). When it finishes:
+
+1. **If it failed:** read the log, fix the compile/configure error, commit, and
+   rerun. Do not change the 2.5 base or the pinned Qt 6.5.3 bundle to work
+   around a compiler issue.
+2. **If it succeeded:**
+   - Verify `build-lite/Mixxx Lite.app` exists.
+   - `vtool -show-build` / `otool -l` should show `minos 12.0` and `x86_64`.
+   - Launch with a throwaway settings directory so the full Mixxx install is
+     never touched:
+
+     ```sh
+     "build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" \
+       --settings-path /tmp/mixxx-lite-test
+     ```
+
+   - Check the log for skin/deck/sampler errors and confirm:
+     two decks, no samplers, Simple waveform, cue at 0:00, Serato library visible.
+   - Measure RSS with `ps -o pid,rss,command -p <pid>`.
+3. **Package for the Air:** `ditto -c -k --keepParent "Mixxx Lite.app" "Mixxx Lite.zip"`.
+4. Commit/push the results and update this file.
+5. **Optional next slice:** add the `MIXXX_LITE` stubs for recording, AutoDJ,
+   effects, samplers, mic and key/beat prefs, then rebuild.
+
+Keep the full `/Applications/Mixxx.app` install untouched.
+
 ## Build flags (2.5)
 
 Kept:
