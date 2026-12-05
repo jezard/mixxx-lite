@@ -111,45 +111,60 @@ Prefer **inert UI over deletion** where removal is entangled:
 - [x] Xcode Command Line Tools installed (16.4, clang 17); macOS was not updated.
 - [x] Git config, SSH key, clone fork, `lite` branch from `upstream/2.5`.
 - [x] First lite slice committed and pushed (`4f9c66dc0c`).
-- [x] CMake configure succeeded: Qt 6.5.3 static, `OPTIMIZE=portable`,
-      deployment target 12.0.
-- [ ] Full build in progress (`./dev/build-lite.sh`, background).
-- [ ] Smoke test on build host (macOS 15.8.3).
-- [ ] Package and copy to the Air; test on macOS 12.2.
-- [x] Lite defaults set in LateNight: `num_decks=2`, `CueRecall=Beginning`,
-      `WaveformType=Simple`, `num_samplers=0`; verify at runtime.
-- [x] Phase 1 minimal skin: LateNight racks hidden via `show_*` attributes.
-- [ ] Phase 2: remove unused rack templates / add inert UI stubs with messages.
-- [ ] Code cuts where they measurably help: AutoDJ, samplers, effects engine,
-      4-deck, recording, microphone.
-- [ ] Measure RSS after each stage.
+- [x] CMake configure: Qt 6.5.3 static, `OPTIMIZE=portable`, target 12.0.
+- [x] Full build succeeded (`x86_64`, `minos 12.0`, bundle id
+      `technology.wizard.mixxxlite`).
+- [x] Link fix: the bundle's `libsndfile.a` always needs Opus, so `OPUS=ON`.
+- [x] Bundle assembled with `cmake --install`; `Contents/Resources` is present
+      and is what the packaged app loads (not the source tree).
+- [x] Packaging fix: `BundleInstall.cmake.in` now quotes `BUNDLE_NAME` so the
+      space in “Mixxx Lite.app” survives codesign.
+- [x] `dev/package.sh` installs + ad-hoc signs + zips; `dist/` is git-ignored.
+- [x] `MIXXX_LITE` build option skips the four mandatory samplers, microphone
+      and aux players (CoreServices).
+- [x] LateNight defaults: 2 decks, cue at beginning, beat grid off, all-shader
+      Simple waveform (falls back to RGB on a GL 2.1 context), sampler/effect/
+      mic racks hidden, vinyl control shown.
+- [x] Smoke test passed on the build host: visible window, LateNight parsed,
+      Serato tables, 2 waveform widgets, no Channel3/4 players, no samplers,
+      resources loaded from inside the app.
+- [ ] Test on the Air (macOS 12.2): audio, DVS with Flux, cue at 0:00,
+      Serato crates, sleep/wake.
+- [ ] Optional next slices: recording/effects/AutoDJ stubs, prune sampler
+      templates out of the skin, reduce RSS further.
 
-## Handoff / autonomous plan (2026-12-05)
+## Current artifact (2026-12-05)
 
-The first full build is running in the background (`./dev/build-lite.sh`,
-background shell `sh_246005c13001n5pf0npDA4E8uU`). When it finishes:
+```text
+dist/Mixxx Lite.app          160 MB
+dist/Mixxx Lite.zip           60 MB
+sha256 3467d85191592d35b8c8d74d47cdab86e0c0d24b2557484cd81149e3d8d8146c
+```
 
-1. **If it failed:** read the log, fix the compile/configure error, commit, and
-   rerun. Do not change the 2.5 base or the pinned Qt 6.5.3 bundle to work
-   around a compiler issue.
-2. **If it succeeded:**
-   - Verify `build-lite/Mixxx Lite.app` exists.
-   - `vtool -show-build` / `otool -l` should show `minos 12.0` and `x86_64`.
-   - Launch with a throwaway settings directory so the full Mixxx install is
-     never touched:
+Baseline RSS on the build host (iMac 5K, GL 2.1 fallback):
+**~410–435 MB** after startup. Expect lower on the Air's 1440×900 display.
 
-     ```sh
-     "build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" \
-       --settings-path /tmp/mixxx-lite-test
-     ```
+## Handoff: testing on the Air
 
-   - Check the log for skin/deck/sampler errors and confirm:
-     two decks, no samplers, Simple waveform, cue at 0:00, Serato library visible.
-   - Measure RSS with `ps -o pid,rss,command -p <pid>`.
-3. **Package for the Air:** `ditto -c -k --keepParent "Mixxx Lite.app" "Mixxx Lite.zip"`.
-4. Commit/push the results and update this file.
-5. **Optional next slice:** add the `MIXXX_LITE` stubs for recording, AutoDJ,
-   effects, samplers, mic and key/beat prefs, then rebuild.
+1. Copy `dist/Mixxx Lite.zip` over, unzip, move `Mixxx Lite.app` to
+   `/Applications`. It is ad-hoc signed, so the first launch may need
+   right-click → Open.
+2. Settings live in `~/Library/Application Support/Mixxx Lite/` (separate from
+   any full Mixxx install).
+3. First run asks for a music folder. Pick the folder that contains the Serato
+   `_Serato_` directory so the Serato crates can be imported.
+4. Verify: two decks, no sampler/effect/mic racks, Simple waveform, cue at
+   0:00 on load (`[Controls] CueRecall = 1`).
+5. Vinyl control: Preferences → Vinyl Control, select the Flux Go inputs,
+   absolute mode; confirm the DVS signal meters move.
+6. Watch Activity Monitor RSS while playing two tracks. If it is tight on
+   4 GB, the next cut is the effects engine/manager and recording manager.
+
+## Previous plan (completed)
+
+The first full build was run in the background; it failed only at link time
+(missing Opus) and was fixed by keeping `OPUS=ON`. The app was then installed
+into a proper bundle, packaged, and smoke-tested as described above.
 
 Keep the full `/Applications/Mixxx.app` install untouched.
 
@@ -164,11 +179,14 @@ Disabled:
 - `QML=OFF`, `BROADCAST=OFF`, `QTKEYCHAIN=OFF`, `LILV=OFF`, `AU_EFFECTS=OFF`
 - `KEYFINDER=OFF`, `ENGINEPRIME=OFF`
 - `HID=OFF`, `BULK=OFF`, `HSS1394=OFF`, `BATTERY=OFF`
-- `OPUS=OFF`, `MODPLUG=OFF`, `WAVPACK=OFF`, `MAD=OFF`
+- `MODPLUG=OFF`, `WAVPACK=OFF`, `MAD=OFF`
 - `BUILD_TESTING=OFF`, `BUILD_BENCH=OFF`, `DOWNLOAD_MANUAL=OFF`
 
-Not build flags (need source edits later): recording, AutoDJ, samplers,
-built-in effects, 4-deck engine objects.
+`OPUS` stays **ON**: the bundle's `libsndfile.a` references it unconditionally.
+
+`MIXXX_LITE=ON` skips the sampler, microphone and aux players in
+`CoreServices::initialize`. Still source edits: recording, AutoDJ, built-in
+effects engine, key/beat preference pages.
 
 ## Settings map
 
@@ -176,9 +194,10 @@ built-in effects, 4-deck engine objects.
 |---|---|
 | 2 decks | `[App] num_decks = 2` |
 | Cue at start | `[Controls] CueRecall = 1` (`SeekOnLoadMode::Beginning`) |
-| Waveform progress | `[Waveform] WaveformType = 5` (`Simple`) |
+| Waveform progress | `[Waveform] WaveformType = 20` (all-shader Simple; falls back to RGB on a GL 2.1 context) |
+| No beat grid | `[Waveform] beatGridAlpha = 0` |
 | Serato crates | `[Config] ShowSeratoLibrary = 1` (default) |
-| No samplers | `[App] num_samplers = 0` (verify 0 is allowed on 2.5) |
+| No samplers | `MIXXX_LITE` skips all sampler players; the racks are hidden |
 
 Settings directory (separate from the installed full Mixxx):
 
@@ -193,12 +212,18 @@ Settings directory (separate from the installed full Mixxx):
 ./dev/build-lite.sh
 ./dev/build-lite.sh --fresh
 
+# install resources, sign, zip -> dist/
+./dev/package.sh
+
+# launch a throwaway copy and verify 2 decks / 0 samplers / Serato / RSS
+./dev/smoke-test.sh
+
 # run with explicit settings
-"build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" --settings-path "$HOME/Library/Application Support/Mixxx Lite"
+"dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" --settings-path "$HOME/Library/Application Support/Mixxx Lite"
 
 # inspect binary compatibility
-otool -l "build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" | grep -A4 LC_BUILD_VERSION
-vtool -show-build "build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite"
+otool -l "dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" | grep -A4 LC_BUILD_VERSION
+vtool -show-build "dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite"
 
 # measure memory
 ps -o pid,rss,command -p "$(pgrep -f 'Mixxx Lite.app/Contents/MacOS/Mixxx Lite' | head -1)"
@@ -209,8 +234,13 @@ ps -o pid,rss,command -p "$(pgrep -f 'Mixxx Lite.app/Contents/MacOS/Mixxx Lite' 
 - 4 GB RAM is tight; waveform rendering, effects and sampler slots are the
   likely memory/CPU costs. Measure before and after each cut.
 - Intel HD 5000 + OpenGL 4.1 is supported, but the `Simple` waveform is the
-  lightest option. Qt 6.5.3 still supports OpenGL on macOS 12.
+  lightest option. Qt 6.5.3 still supports OpenGL on macOS 12. On the build
+  host Qt only gets a GL 2.1 context, so the all-shader Simple waveform falls
+  back to RGB; the Air may vary. Verify which widget is used there.
 - `QML=OFF` legacy UI must be smoke-tested on 2.5.
+- The LateNight skin still instantiates sampler/deck 3–4 templates and the
+  parser logs “No player found” warnings for them. They are harmless, but
+  pruning those templates is the next easy memory/startup win.
 - The 2.5 branch is 2.5.7-dev; 2.5.6 is the stable fallback.
 - macOS 12.2 is old; if Qt 6.5.3 hits a runtime API issue, test 2.4/Qt 5.15.
 - The Air is dual-core 1.4 GHz: expect slow library scans. Disable automatic

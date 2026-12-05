@@ -41,22 +41,25 @@ macOS 11+.
 - Key detection
 - Engine Prime export
 - HID / USB-bulk / FireWire controller drivers
-- Niche audio formats (Opus, WavPack, Modplug, MAD)
+- WavPack, Modplug and MAD decoders
 - Battery meter
+
+Opus is **kept** even though it is not a target format: the prebuilt
+`libsndfile.a` in the dependency bundle is compiled with Opus support, so
+disabling it fails at link time. The cost is negligible.
 
 Each item is a single, reversible CMake switch in [`dev/build-lite.sh`](dev/build-lite.sh).
 
 ## Still to disable (roadmap)
 
-These stay in the UI as **inert controls** that show *"not available in this
-lite build"*; source is removed only where it measurably helps.
+Samplers, microphone and auxiliary players are already skipped at runtime by
+the `MIXXX_LITE` build option, and their racks are hidden. The remaining items
+stay in the UI as **inert controls** that show *"not available in this lite
+build"*; source is removed only where it measurably helps.
 
 - Recording
-- Microphone / auxiliary input
 - AutoDJ
-- Samplers
 - Built-in effects engine
-- Four-deck engine objects (UI is limited to two decks; the engine still creates four)
 - Key/beat-detection preference pages
 
 Each of these will land as its own commit so it can be reverted independently.
@@ -69,6 +72,8 @@ No Homebrew required.
 ```sh
 ./dev/build-lite.sh          # configure + build
 ./dev/build-lite.sh --fresh  # wipe the build directory first
+./dev/package.sh             # install resources + sign + zip
+./dev/smoke-test.sh          # launch against a throwaway settings dir
 ```
 
 The first configure uses the ~972 MB prebuilt 2.5 dependency bundle in
@@ -76,7 +81,9 @@ The first configure uses the ~972 MB prebuilt 2.5 dependency bundle in
 `CMAKE_OSX_DEPLOYMENT_TARGET=12.0` and `OPTIMIZE=portable` (never
 `-march=native`, because the build host is Skylake and the Air is Haswell).
 
-Output: `build-lite/Mixxx Lite.app`.
+`cmake --build` only produces the executable inside the bundle. The skins and
+translations are added by `cmake --install`, which `dev/package.sh` runs; it
+writes the self-contained app and zip to `dist/`.
 
 ## Settings
 
