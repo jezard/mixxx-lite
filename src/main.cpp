@@ -171,7 +171,7 @@ int main(int argc, char * argv[]) {
 
     // These need to be set early on (not sure how early) in order to trigger
     // logic in the OS X appstore support patch from QTBUG-16549.
-    QCoreApplication::setOrganizationDomain("mixxx.org");
+    QCoreApplication::setOrganizationDomain("wizard.technology");
 
     // High DPI scaling is always enabled in Qt6.
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
@@ -196,7 +196,7 @@ int main(int argc, char * argv[]) {
 
 #ifdef __LINUX__
     // Needed by Wayland compositors to set proper app_id and window icon
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.mixxx.Mixxx"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("technology.wizard.mixxxlite"));
 #endif
 
     // Setting the organization name results in a QDesktopStorage::DataLocation

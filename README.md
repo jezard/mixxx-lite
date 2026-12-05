@@ -1,118 +1,122 @@
-# Mixxx
+# Mixxx Lite (DVS)
 
-[![GitHub latest tag](https://img.shields.io/github/tag/mixxxdj/mixxx.svg)](https://mixxx.org/download)
-[![Packaging status](https://repology.org/badge/tiny-repos/mixxx.svg)](https://repology.org/metapackage/mixxx/versions)
-[![Build status](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml/badge.svg)](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml)
-[![Coverage status](https://coveralls.io/repos/github/mixxxdj/mixxx/badge.svg)](https://coveralls.io/github/mixxxdj/mixxx)
-[![Zulip chat](https://img.shields.io/badge/zulip-join_chat-brightgreen.svg)](https://mixxx.zulipchat.com)
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://mixxx.org/donate)
+A personal, stripped-down fork of [Mixxx](https://mixxx.org) for a low-spec
+Intel MacBook Air (4 GB RAM) running a **2-deck DVS** setup with a
+**Reloop Flux Go**.
 
-[Mixxx] is Free DJ software that gives you everything you need to perform live
-DJ mixes. Mixxx works on GNU/Linux, Windows, and macOS.
+This is **not** an official Mixxx release. It is based on **Mixxx 2.5 stable**
+(Qt 6.5.3) and is licensed under the **GPLv2-or-later**. It is an unofficial
+personal fork, not affiliated with or endorsed by Mixxx e.V.
 
-## Quick Start
+## Target
 
-To get started with Mixxx:
+- MacBook Air (Early 2014): Intel Core i5-4260U, 1.4 GHz dual-core, 4 GB RAM
+- macOS **12.2 Monterey**
+- Intel HD 5000 (OpenGL 4.1)
+- Reloop Flux Go (USB-C DVS audio interface)
+- Turntables/CDJs sending timecode
 
-1. For live use, [download the latest stable version][download-stable].
-2. For experimentation and testing, [download a development release][download-testing].
-3. To live on the bleeding edge, clone the repo: `git clone https://github.com/mixxxdj/mixxx.git`
+It also runs on the Intel build host (macOS 15.8.3), because the app is built
+for `x86_64` with a macOS 12.0 deployment target.
 
-## Bug tracker
+## Why 2.5 and not `main`
 
-The Mixxx team uses [Github Issues][issues] to manage Mixxx development.
+Mixxx `main` (2.7-dev) uses Qt 6.10, which targets **macOS 13+**. The Air is on
+12.2, so this project stays on **2.5 stable**, whose bundled Qt 6.5.3 targets
+macOS 11+.
 
-Have a bug or feature request? [File a bug on Github][fileabug].
+## Features kept
 
-Want to get involved in Mixxx development? Assign yourself a bug from the [easy
-bug list][easybugs] and get started!
-Read [CONTRIBUTING](CONTRIBUTING.md) for more information.
+- Two decks
+- Library with crates, including **Serato library/crate import**
+- One waveform per deck, used for progress (no beat alignment required)
+- Cue at the start of the loaded track
+- Vinyl/timecode control (DVS)
+- CoreAudio output
 
-## Building Mixxx
+## Removed / disabled at build time
 
-First, open a terminal (on Windows, use "**x64 Native Tools Command Prompt for
-[VS 2022][visualstudio2022]**"), download the mixxx
-source code and navigate to it:
+- Live broadcasting / "on air"
+- LV2 and Audio Unit effects
+- Key detection
+- Engine Prime export
+- HID / USB-bulk / FireWire controller drivers
+- Niche audio formats (Opus, WavPack, Modplug, MAD)
+- Battery meter
 
-    $ git clone https://github.com/mixxxdj/mixxx.git
-    $ cd mixxx
+Each item is a single, reversible CMake switch in [`dev/build-lite.sh`](dev/build-lite.sh).
 
-Download the required dependencies and set up the build environment by running the
-corresponding command for your operating system:
+## Still to disable (roadmap)
 
-| Platform | Command | Requirements |
-| -- | ------- | ------------ |
-| Windows | `tools\windows_buildenv.bat` | ~2.5 GB download, ~9 GB disk space |
-| macOS | `source tools/macos_buildenv.sh setup` | ~1.5 GB download, ~3 GB disk space |
-| Debian/Ubuntu | `tools/debian_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Fedora | `tools/rpm_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Flatpak | `tools/flatpak_buildenv.sh setup` | ~2.6 GB download, ~5 GB disk space |
-| Other Linux distros | See the [wiki article](https://github.com/mixxxdj/mixxx/wiki/Compiling%20on%20Linux) | |
+These stay in the UI as **inert controls** that show *"not available in this
+lite build"*; source is removed only where it measurably helps.
 
-To build Mixxx, run
+- Recording
+- Microphone / auxiliary input
+- AutoDJ
+- Samplers
+- Built-in effects engine
+- Four-deck engine objects (UI is limited to two decks; the engine still creates four)
+- Key/beat-detection preference pages
 
-    $ mkdir build
-    $ cd build
-    $ cmake ..
-    $ cmake --build .
+Each of these will land as its own commit so it can be reverted independently.
 
-There should now be a `mixxx` executable in the current directory that you can
-run. Alternatively, can generate a package using `cpack`.
+## Build
 
-For building and installing Mixxx as a Flatpak, check the documentation in [packaging/flatpak/README.md](packaging/flatpak/README.md).
+Requirements: macOS 12+, Xcode Command Line Tools, CMake 3.22+, Ninja.
+No Homebrew required.
 
-Detailed build instructions for each target OS can be found [on the wiki](https://github.com/mixxxdj/mixxx/wiki#compile-mixxx-from-source-code)
+```sh
+./dev/build-lite.sh          # configure + build
+./dev/build-lite.sh --fresh  # wipe the build directory first
+```
 
-## Documentation
+The first configure uses the ~972 MB prebuilt 2.5 dependency bundle in
+`dev/buildenv/`. The build targets `x86_64` with
+`CMAKE_OSX_DEPLOYMENT_TARGET=12.0` and `OPTIMIZE=portable` (never
+`-march=native`, because the build host is Skylake and the Air is Haswell).
 
-For help using Mixxx, there are a variety of options:
+Output: `build-lite/Mixxx Lite.app`.
 
-- [Mixxx manual][manual]
-- [Mixxx wiki][wiki]
-- [Hardware Compatibility]
-- [Creating Skins]
+## Settings
 
-## Translation
+The lite build uses its own settings directory:
 
-Help to spread Mixxx with translations into more languages, as well as to update and ensure the accuracy of existing translations.
+```text
+~/Library/Application Support/Mixxx Lite/
+```
 
-- [Help translate content]
-- [Mixxx i18n wiki]
-- [Mixxx localization forum]
-- [Mixxx glossary]
+so it can coexist with a full Mixxx installation.
 
-## Community
+You can force a different location at launch:
 
-Mixxx is a vibrant community of hackers, DJs and artists. To keep track of
-development and community news:
+```sh
+"build-lite/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" --settings-path /path/to/settings
+```
 
-- Chat with us on [Zulip][zulip].
-- Follow us on [Mastodon], [Twitter] and [Facebook].
-- Subscribe to the [Mixxx Blog][blog].
-- Post on the [Mixxx forums][discourse].
+## License, attribution, and trademarks
 
-## License
+This fork is **GPLv2-or-later**, like Mixxx. See [`LICENSE`](LICENSE) and
+[`COPYING`](COPYING).
 
-Mixxx is released under the GPLv2. See the LICENSE file for a full copy of the
-license.
+If you distribute a build (give the `.app` to someone else):
 
-[mixxx]: https://mixxx.org
-[download-stable]: https://mixxx.org/download/#stable
-[download-testing]: https://mixxx.org/download/#testing
-[issues]: https://github.com/mixxxdj/mixxx/issues
-[fileabug]: https://github.com/mixxxdj/mixxx/issues/new/choose
-[mastodon]: https://floss.social/@mixxx
-[twitter]: https://twitter.com/mixxxdj
-[facebook]: https://www.facebook.com/pages/Mixxx-DJ-Software/21723485212
-[blog]: https://mixxx.org/news/
-[manual]: https://manual.mixxx.org/
-[wiki]: https://github.com/mixxxdj/mixxx/wiki
-[visualstudio2022]: https://docs.microsoft.com/visualstudio/install/install-visual-studio?view=vs-2022
-[easybugs]: https://github.com/mixxxdj/mixxx/issues?q=is%3Aopen+is%3Aissue+label%3Aeasy
-[creating skins]: https://mixxx.org/wiki/doku.php/Creating-Skins
-[help translate content]: https://explore.transifex.com/mixxx-dj-software/
-[Mixxx i18n wiki]: https://github.com/mixxxdj/mixxx/wiki/Internationalization
-[Mixxx localization forum]: https://mixxx.discourse.group/c/translation/13
-[hardware compatibility]: https://manual.mixxx.org/2.3/en/hardware/manuals.html
-[zulip]: https://mixxx.zulipchat.com/
-[discourse]: https://mixxx.discourse.group/
+- Keep `LICENSE`, `COPYING`, and all copyright headers intact.
+- Make the corresponding source available — this repository plus the build
+  scripts in `dev/`.
+- Keep the third-party license notices that CMake installs with the app
+  (Qt, PortAudio, FFmpeg, and the rest of the bundled libraries).
+- Do not add restrictions of your own on top of the GPL.
+
+**Skins are licensed separately.** The bundled skins (`LateNight`, `Deere`,
+`Tango`, `Shade`) are **CC BY-SA 3.0**. If you modify one, keep the author
+credit and license link in `skin.xml`, and share the modified skin under
+CC BY-SA 3.0.
+
+**Trademarks.** "Mixxx" is a trademark of Mixxx e.V. Personal, non-redistributed
+forks may keep the name; publicly distributed builds must use a distinct
+product name and must not use the Mixxx logo. See
+<https://mixxx.org/trademark/>.
+
+"Serato", "Reloop", and "Flux Go" are trademarks of their respective owners and
+are used here only to describe compatibility.
