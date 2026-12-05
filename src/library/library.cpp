@@ -98,7 +98,9 @@ Library::Library(
             Qt::DirectConnection /* signal-to-signal */);
 #endif
 
+#ifndef MIXXX_LITE
     addFeature(new AutoDJFeature(this, m_pConfig, pPlayerManager));
+#endif
 
     m_pPlaylistFeature = new PlaylistFeature(this, UserSettingsPointer(m_pConfig));
     addFeature(m_pPlaylistFeature);
@@ -134,9 +136,11 @@ Library::Library(
             &BrowseFeature::slotLibraryScanFinished);
     addFeature(m_pBrowseFeature);
 
+#ifndef MIXXX_LITE
     addFeature(new RecordingFeature(this, m_pConfig, pRecordingManager));
 
     addFeature(new SetlogFeature(this, UserSettingsPointer(m_pConfig)));
+#endif
 
     m_pAnalysisFeature = new AnalysisFeature(this, m_pConfig);
     connect(m_pPlaylistFeature,
@@ -167,6 +171,7 @@ Library::Library(
             this,
             &Library::onTrackAnalyzerProgress);
 
+#ifndef MIXXX_LITE
     // iTunes and Rhythmbox should be last until we no longer have an obnoxious
     // messagebox popup when you select them. (This forces you to reach for your
     // mouse or keyboard if you're using MIDI control and you scroll through them...)
@@ -201,6 +206,7 @@ Library::Library(
                 ConfigKey(kConfigGroup, "ShowRekordboxLibrary"), true)) {
         addFeature(new RekordboxFeature(this, m_pConfig));
     }
+#endif
 
     if (m_pConfig->getValue(
                 ConfigKey(kConfigGroup, "ShowSeratoLibrary"), true)) {
