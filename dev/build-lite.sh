@@ -50,8 +50,12 @@ else
 fi
 
 # --- build environment -------------------------------------------------------
+# The upstream buildenv script is not `set -u` safe (it reads optional
+# GITHUB_ENV / BUILDENV_* variables), so relax nounset just around it.
+set +u
 # shellcheck disable=SC1091
 source tools/macos_buildenv.sh setup
+set -u
 
 # --- configure ---------------------------------------------------------------
 CMAKE_FLAGS=(
