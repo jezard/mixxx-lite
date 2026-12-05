@@ -25,6 +25,7 @@ BASE_REF="${BASE_REF:-2.5}"        # 2.5 = Qt 6.8 = macOS 12+
 BRANCH="${BRANCH:-lite}"
 BUILD="${BUILD:-$REPO/build-lite}"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
+CONFIGURE_ONLY=0
 
 # Shared dependency bundle (kept outside the repo so re-clones don't re-download).
 export BUILDENV_BASEPATH="${BUILDENV_BASEPATH:-$PROJECTS/dev/buildenv}"
@@ -103,13 +104,20 @@ CMAKE_FLAGS=(
 
 if [ "${1:-}" = "--fresh" ]; then
   rm -rf "$BUILD"
+elif [ "${1:-}" = "--configure-only" ]; then
+  CONFIGURE_ONLY=1
 fi
 mkdir -p "$BUILD"
 
 cmake -S "$REPO" -B "$BUILD" -G Ninja "${CMAKE_FLAGS[@]}"
 
 # --- build -------------------------------------------------------------------
-cmake --build "$BUILD" --parallel "$JOBS"
+if [ "$CONFIGURE_ONLY" -eq 0 ]; then
+  cmake --build "$BUILD" --parallel "$JOBS"
 
-echo
-echo "Built: \"$BUILD/Mixxx Lite.app\" (or $BUILD/mixxx)"
+  echo
+  echo "Built: \"$BUILD/Mixxx Lite.app\" (or $BUILD/mixxx)"
+else
+  echo
+  echo "Configured only: $BUILD"
+fi
