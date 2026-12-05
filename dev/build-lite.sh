@@ -93,7 +93,10 @@ CMAKE_FLAGS=(
   -DHSS1394=OFF             # FireWire controllers
 
   # STRIP: niche audio formats (FFmpeg still covers mp3/aac/flac/wav)
-  -DOPUS=OFF
+  # NOTE: cannot disable Opus. The prebuilt libsndfile.a in the 2.5 bundle is
+  # compiled with Opus support and references the opus symbols unconditionally,
+  # so the link fails with OPUS=OFF. Keep it ON (it is small).
+  -DOPUS=ON
   -DMODPLUG=OFF
   -DWAVPACK=OFF
   -DMAD=OFF
