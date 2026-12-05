@@ -108,32 +108,20 @@ Prefer **inert UI over deletion** where removal is entangled:
 - [x] CMake + Ninja installed in `~/.local`.
 - [x] Draft README / AGENTS / STATE.
 - [x] Pre-download 2.5 dependency bundle — SHA256 verified, extracted (Qt 6.5.3).
-- [ ] Xcode Command Line Tools install. The packages are already downloaded and
-      Apple-signed in `/Library/Updates/082-41241`. Install them directly
-      (this does **not** update macOS):
-
-      ```sh
-      sudo -v
-      sudo installer -pkg /Library/Updates/082-41241/CLTools_Executables.pkg -target /
-      sudo installer -pkg /Library/Updates/082-41241/CLTools_macOSNMOS_SDK.pkg -target /
-      sudo installer -pkg /Library/Updates/082-41241/CLTools_macOSLMOS_SDK.pkg -target /
-      sudo installer -pkg /Library/Updates/082-41241/CLTools_macOS_SDK.pkg -target /
-      sudo installer -pkg /Library/Updates/082-41241/CLTools_SwiftBackDeploy.pkg -target /
-      sudo xcode-select --switch /Library/Developer/CommandLineTools
-      xcode-select -p
-      ```
-
-      Never run the placeholder `xcode-select --switch path/to/Xcode.app`.
-      Do not install the “macOS Tahoe” software update.
-- [ ] Git config, clone fork, create `lite` branch from `upstream/2.5`.
-- [ ] First build via `dev/build-lite.sh`.
+- [x] Xcode Command Line Tools installed (16.4, clang 17); macOS was not updated.
+- [x] Git config, SSH key, clone fork, `lite` branch from `upstream/2.5`.
+- [x] First lite slice committed and pushed (`4f9c66dc0c`).
+- [x] CMake configure succeeded: Qt 6.5.3 static, `OPTIMIZE=portable`,
+      deployment target 12.0.
+- [ ] Full build in progress (`./dev/build-lite.sh`, background).
 - [ ] Smoke test on build host (macOS 15.8.3).
 - [ ] Package and copy to the Air; test on macOS 12.2.
-- [ ] Lite defaults: `num_decks=2`, `CueRecall=Beginning`,
-      `WaveformType=Simple`, `num_samplers=0`.
-- [ ] Minimal skin: LateNight-derived, 2 decks + mixer + library + waveform.
-- [ ] Code cuts, one commit each: AutoDJ, samplers, effects engine, 4-deck,
-      recording, microphone.
+- [x] Lite defaults set in LateNight: `num_decks=2`, `CueRecall=Beginning`,
+      `WaveformType=Simple`, `num_samplers=0`; verify at runtime.
+- [x] Phase 1 minimal skin: LateNight racks hidden via `show_*` attributes.
+- [ ] Phase 2: remove unused rack templates / add inert UI stubs with messages.
+- [ ] Code cuts where they measurably help: AutoDJ, samplers, effects engine,
+      4-deck, recording, microphone.
 - [ ] Measure RSS after each stage.
 
 ## Build flags (2.5)
