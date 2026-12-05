@@ -165,6 +165,7 @@ include(CMakeDependentOption)
 option(QT6 "Build with Qt6" ON)
 cmake_dependent_option(QML "Build with QML" ON "QT6" OFF)
 option(QOPENGL "Use QOpenGLWindow based widget instead of QGLWidget" ON)
+option(MIXXX_LITE "Build the personal stripped-down Mixxx Lite" OFF)
 
 if(QOPENGL)
   add_compile_definitions(MIXXX_USE_QOPENGL)
@@ -1725,6 +1726,10 @@ target_compile_definitions(mixxx-lib PUBLIC
   $<$<CONFIG:Debug>:MIXXX_DEBUG_ASSERTIONS_ENABLED>
   $<$<NOT:$<CONFIG:Debug>>:MIXXX_BUILD_RELEASE>
 )
+
+if(MIXXX_LITE)
+  target_compile_definitions(mixxx-lib PUBLIC MIXXX_LITE)
+endif()
 
 # Mac-specific options
 #

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a stripped, DVS-capable Mixxx ("Mixxx Lite") for Intel Macs.
 #
-# Base: Mixxx 2.5 stable (Qt 6.8, macOS 12+).
+# Base: Mixxx 2.5 stable (bundled Qt 6.5.3, macOS 11+).
 # Target: macOS 12.0+ x86_64 — runs on the 2014 Air (12.2) and the build host.
 #
 # Usage:
@@ -21,7 +21,7 @@ PROJECTS="${PROJECTS:-/Users/jeremy/projects}"
 REPO="${REPO:-$PROJECTS/mixxx-lite}"
 FORK_URL="${FORK_URL:-git@github.com:jezard/mixxx-lite.git}"
 UPSTREAM_URL="${UPSTREAM_URL:-https://github.com/mixxxdj/mixxx.git}"
-BASE_REF="${BASE_REF:-2.5}"        # 2.5 = Qt 6.8 = macOS 12+
+BASE_REF="${BASE_REF:-2.5}"        # 2.5 = Qt 6.5.3 = macOS 11+
 BRANCH="${BRANCH:-lite}"
 BUILD="${BUILD:-$REPO/build-lite}"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
@@ -72,6 +72,7 @@ CMAKE_FLAGS=(
   # platform
   -DQT6=ON
   -DQML=OFF                 # legacy skin engine = lighter, easier to strip
+  -DMIXXX_LITE=ON           # skip samplers/mic/aux players in CoreServices
   -DMACOS_BUNDLE=ON
   "-DMACOS_BUNDLE_NAME=Mixxx Lite"
   -DMACOS_BUNDLE_IDENTIFIER=technology.wizard.mixxxlite

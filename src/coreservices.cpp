@@ -525,6 +525,7 @@ void CoreServices::initialize(QApplication* pApp) {
     // TODO: connect input not configured error dialog slots
     PlayerInfo::create();
 
+#ifndef MIXXX_LITE
     for (int i = 0; i < kMicrophoneCount; ++i) {
         m_pPlayerManager->addMicrophone();
     }
@@ -532,12 +533,15 @@ void CoreServices::initialize(QApplication* pApp) {
     for (int i = 0; i < kAuxiliaryCount; ++i) {
         m_pPlayerManager->addAuxiliary();
     }
+#endif
 
     m_pPlayerManager->addConfiguredDecks();
 
+#ifndef MIXXX_LITE
     for (int i = 0; i < kSamplerCount; ++i) {
         m_pPlayerManager->addSampler();
     }
+#endif
 
     m_pPlayerManager->addPreviewDeck();
 

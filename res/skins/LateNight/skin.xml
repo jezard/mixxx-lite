@@ -40,7 +40,11 @@
       <attribute config_key="[App],num_decks">2</attribute>
       <attribute config_key="[App],num_samplers">0</attribute>
       <attribute config_key="[Controls],CueRecall">1</attribute>
+      <!-- 5 = GL Simple. The all-shader Simple (20) needs OpenGL 3.3, but Qt on
+           these Intel Macs only provides a 2.1 context, so it would fall back
+           to a heavier RGB waveform. -->
       <attribute config_key="[Waveform],WaveformType">5</attribute>
+      <attribute config_key="[Waveform],beatGridAlpha">0</attribute>
       <attribute persist="true" config_key="[Skin],show_waveforms">1</attribute>
       <attribute persist="true" config_key="[Skin],timing_shift_buttons">0</attribute>
 
