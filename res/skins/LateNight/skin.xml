@@ -391,29 +391,7 @@
       </Children>
     </SingletonDefinition>
 
-    <SingletonDefinition>
-      <ObjectName>Deck3_Src</ObjectName>
-      <Children>
-      <Template src="skins:LateNight/decks/deck.xml">
-        <SetVariable name="ChanNum">3</SetVariable>
-        <SetVariable name="DeckGroup">34</SetVariable>
-        <SetVariable name="SignalColor"><Variable name="SignalColor_34"/></SetVariable>
-        <SetVariable name="BgColor"><Variable name="BgColorOverview_34"/></SetVariable>
-      </Template>
-      </Children>
-    </SingletonDefinition>
-
-    <SingletonDefinition>
-      <ObjectName>Deck4_Src</ObjectName>
-      <Children>
-      <Template src="skins:LateNight/decks/deck.xml">
-        <SetVariable name="ChanNum">4</SetVariable>
-        <SetVariable name="DeckGroup">34</SetVariable>
-        <SetVariable name="SignalColor"><Variable name="SignalColor_34"/></SetVariable>
-        <SetVariable name="BgColor"><Variable name="BgColorOverview_34"/></SetVariable>
-      </Template>
-      </Children>
-    </SingletonDefinition>
+    <!-- Mixxx Lite: only decks 1-2 exist, so deck 3/4 singletons are omitted. -->
 
     <Template src="skins:LateNight/mixer/singletons.xml"/>
 
@@ -421,13 +399,6 @@
       <ObjectName>LibrarySingleton</ObjectName>
       <Children>
         <Template src="skins:LateNight/library.xml"/>
-      </Children>
-    </SingletonDefinition>
-
-    <SingletonDefinition>
-      <ObjectName>SamplerSettingsSingleton</ObjectName>
-      <Children>
-        <Template src="skins:LateNight/helpers/skin_settings_samplers.xml"/>
       </Children>
     </SingletonDefinition>
 
@@ -497,9 +468,8 @@
                           </Children>
                         </WidgetGroup>
 
-                        <Template src="skins:LateNight/fx_rack.xml"/>
-                        <Template src="skins:LateNight/samplers_rack.xml"/>
-                        <Template src="skins:LateNight/mic_aux_rack.xml"/>
+                        <!-- Mixxx Lite: no effects, sampler, or mic/aux racks.
+                             Their engine objects are not needed for 2-deck DVS. -->
 
                         <SingletonContainer>
                           <ObjectName>LibrarySingleton</ObjectName>
