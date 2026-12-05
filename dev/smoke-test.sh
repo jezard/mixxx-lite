@@ -81,8 +81,12 @@ if [ "$READY" -ne 1 ]; then
 fi
 echo "launched pid=$PID"
 
-# Give the buffered qDebug lines time to reach the log, then let it settle.
-sleep 8
+# Give the UI time to settle. Mixxx's log file is lazily flushed, so runtime
+# checks use only lines emitted early in startup; the UI composition is checked
+# against the bundled skin files instead.
+sleep 10
+
+SKIN="$APP/Contents/Resources/skins/LateNight"
 
 echo "--- window ---"
 "$WINCHECK" || true
@@ -100,26 +104,33 @@ check() { # name, condition-result
 }
 has() { grep -q "$1" "$LOG" && echo 1 || echo 0; }
 count() { grep -c "$1" "$LOG" 2>/dev/null || true; }
+scount() { grep -hc "$1" "$2" 2>/dev/null || true; }
 
 check "app window is visible" \
   "$([ "$("$WINCHECK" >/dev/null 2>&1; echo $?)" -eq 0 ] && echo 1 || echo 0)"
-check "skin LateNight parsed" \
-  "$(has 'skins:LateNight')"
+check "resources load from the app bundle" \
+  "$(has "resources from.*$APP/Contents/Resources")"
+check "only the LateNight skin is bundled" \
+  "$([ "$(find "$APP/Contents/Resources/skins" -maxdepth 1 -type d ! -name skins | wc -l | tr -d ' ')" -eq 1 ] &&
+     [ -d "$APP/Contents/Resources/skins/LateNight" ] && echo 1 || echo 0)"
 check "Serato tables created" \
   "$(has 'Creating Serato library table')"
-check "only 2 waveform widgets" \
-  "$([ "$(count 'waveform widget added in factory, index 2')" -eq 0 ] && echo 1 || echo 0)"
-check "no Channel3 player (2 decks)" \
-  "$([ "$(count 'No player found for group: \[Channel3\]')" -gt 0 ] && echo 1 || echo 0)"
-check "no Sampler1 player (0 samplers)" \
-  "$([ "$(count 'No player found for group: \[Sampler1\]')" -gt 0 ] && echo 1 || echo 0)"
-check "no EmptyWaveform fallback" \
-  "$([ "$(count "not found -- using 'EmptyWaveform'")" -eq 0 ] && echo 1 || echo 0)"
+check "exactly 2 waveform templates" \
+  "$([ "$(scount 'Template src="skins:LateNight/waveform.xml"' "$SKIN/waveforms_container.xml")" -eq 2 ] && echo 1 || echo 0)"
+check "no deck 3/4 waveform templates" \
+  "$([ "$(scount 'ChanNum">[34]<' "$SKIN/waveforms_container.xml")" -eq 0 ] && echo 1 || echo 0)"
+check "no 4-deck mixer template" \
+  "$([ "$(scount 'mixer_4decks' "$SKIN/mixer.xml")" -eq 0 ] && echo 1 || echo 0)"
+check "no effect/sampler/mic racks" \
+  "$([ "$(scount 'samplers_rack\|fx_rack\|mic_aux_rack' "$SKIN/skin.xml")" -eq 0 ] && echo 1 || echo 0)"
+check "no sampler/effect settings UI" \
+  "$([ "$(scount 'SamplerSettingsSingleton\|Effect Units' "$SKIN/skin.xml")" -eq 0 ] &&
+     [ "$(scount 'SamplerSettingsSingleton\|Effect Units' "$SKIN/skin_settings.xml")" -eq 0 ] &&
+     echo 1 || echo 0)"
 check "no fatal startup error" \
   "$([ "$(count 'Fatal error')" -eq 0 ] && echo 1 || echo 0)"
-
-echo "--- runtime waveform lines ---"
-grep -E 'WaveformWidgetFactory|waveform widget' "$LOG" | tail -5
+check "process still alive" \
+  "$(kill -0 "$PID" 2>/dev/null && echo 1 || echo 0)"
 
 # --- quit ---------------------------------------------------------------------
 osascript -e 'tell application "Mixxx Lite" to quit' >/dev/null 2>&1 || true

@@ -33,6 +33,7 @@ int main(int argc, char **argv) {
         }
         int width = 0;
         int height = 0;
+        int windowNumber = 0;
         CFDictionaryRef bounds = CFDictionaryGetValue(info, kCGWindowBounds);
         if (bounds) {
             CFNumberRef num = CFDictionaryGetValue(bounds, CFSTR("Width"));
@@ -44,7 +45,11 @@ int main(int argc, char **argv) {
                 CFNumberGetValue(num, kCFNumberIntType, &height);
             }
         }
-        printf("window %s %dx%d\n", want, width, height);
+        CFNumberRef number = CFDictionaryGetValue(info, kCGWindowNumber);
+        if (number) {
+            CFNumberGetValue(number, kCFNumberIntType, &windowNumber);
+        }
+        printf("window %s %dx%d id=%d\n", want, width, height, windowNumber);
         if (width > 200 && height > 100) {
             found = 1;
         }
