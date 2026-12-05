@@ -101,12 +101,7 @@
     </SingletonDefinition>
 
     <!-- Compact deck. used once in deck stack -->
-    <SingletonDefinition>
-      <ObjectName>Deck<Variable name="ChanNum"/>_Compact</ObjectName>
-      <Children>
-        <Template src="skins:LateNight/decks/deck_compact.xml"/>
-      </Children>
-    </SingletonDefinition>
+    <!-- Mixxx Lite: compact variant removed; full deck is always used. -->
 
     <!-- Minimal deck, used in deck stack and above library -->
     <SingletonDefinition>
