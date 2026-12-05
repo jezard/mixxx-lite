@@ -128,10 +128,17 @@ Prefer **inert UI over deletion** where removal is entangled:
 - [x] Smoke test passed on the build host: visible window, LateNight parsed,
       Serato tables, 2 waveform widgets, no Channel3/4 players, no samplers,
       resources loaded from inside the app.
+- [x] UI prune: removed the effect/sampler/mic racks, deck 3-4 singletons,
+      4-deck mixer/waveforms, sampler/effect settings and their toolbar
+      entries. Packaged app footprint fell from ~355 MB to **~227 MB**
+      (RSS ~420 MB → ~300 MB) on the host.
+- [x] Only the dark `LateNight` skin ships; Deere, Shade, Tango and the
+      64-sampler variants were removed.
 - [ ] Test on the Air (macOS 12.2): audio, DVS with Flux, cue at 0:00,
       Serato crates, sleep/wake.
-- [ ] Optional next slices: recording/effects/AutoDJ stubs, prune sampler
-      templates out of the skin, reduce RSS further.
+- [ ] Next engine cuts: EffectsManager/effect units, RecordingManager,
+      AutoDJ processor, analysis scheduler; hide AutoDJ/Recordings in the
+      library sidebar.
 
 ## Current artifact (2026-12-05)
 

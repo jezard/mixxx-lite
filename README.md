@@ -29,10 +29,11 @@ macOS 11+.
 
 - Two decks
 - Library with crates, including **Serato library/crate import**
-- One waveform per deck, used for progress (no beat alignment required)
+- One progress waveform per deck
 - Cue at the start of the loaded track
 - Vinyl/timecode control (DVS)
 - CoreAudio output
+- One dark skin (LateNight); all other bundled skins are removed
 
 ## Removed / disabled at build time
 
@@ -115,10 +116,9 @@ If you distribute a build (give the `.app` to someone else):
   (Qt, PortAudio, FFmpeg, and the rest of the bundled libraries).
 - Do not add restrictions of your own on top of the GPL.
 
-**Skins are licensed separately.** The bundled skins (`LateNight`, `Deere`,
-`Tango`, `Shade`) are **CC BY-SA 3.0**. If you modify one, keep the author
-credit and license link in `skin.xml`, and share the modified skin under
-CC BY-SA 3.0.
+**Skins are licensed separately.** The bundled skin (`LateNight`) is
+**CC BY-SA 3.0**. If you modify it, keep the author credit and license link in
+`skin.xml`, and share the modified skin under CC BY-SA 3.0.
 
 **Trademarks.** "Mixxx" is a trademark of Mixxx e.V. Personal, non-redistributed
 forks may keep the name; publicly distributed builds must use a distinct
