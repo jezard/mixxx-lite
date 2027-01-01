@@ -88,13 +88,18 @@ writes the self-contained app and zip to `dist/`.
 
 ## Settings
 
-The lite build uses its own settings directory:
+On macOS the app stores its settings and library in Mixxx's container-style
+path, even though this build is not sandboxed:
 
 ```text
-~/Library/Application Support/Mixxx Lite/
+~/Library/Containers/org.mixxx.mixxx/Data/Library/Application Support/Mixxx/
 ```
 
-so it can coexist with a full Mixxx installation.
+The location is hardcoded in `Sandbox::migrateOldSettings()` and is used by
+every macOS launch that does not pass `--settings-path`. The directory is still
+named `Mixxx`, not `Mixxx Lite`, and is separate from the legacy
+`~/Library/Application Support/Mixxx` folder and from the installed full Mixxx
+app.
 
 You can force a different location at launch:
 

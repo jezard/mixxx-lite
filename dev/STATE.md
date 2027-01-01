@@ -78,9 +78,12 @@ triplet `min1012`, macOS 10.12+).
 
 - Bundle name: `Mixxx Lite`, bundle ID `technology.wizard.mixxxlite`.
 - One-line source change in `src/util/versionstore.cpp`
-  (`kMixxx = "Mixxx Lite"`) makes the window title and the default settings
-  path `~/Library/Application Support/Mixxx Lite`, separate from the installed
-  full Mixxx.
+  (`kMixxx = "Mixxx Lite"`) changes the window title and application name.
+  On macOS the settings path is **not** derived from that name:
+  `CoreServices::initializeSettings()` calls `Sandbox::migrateOldSettings()`,
+  which hardcodes
+  `~/Library/Containers/org.mixxx.mixxx/Data/Library/Application Support/Mixxx`
+  unless `--settings-path` is passed.
 - Optional cosmetic follow-ups in `src/main.cpp`:
   `setOrganizationDomain("wizard.technology")` and
   `setDesktopFileName("technology.wizard.mixxxlite")`.
@@ -162,8 +165,10 @@ Baseline on the build host (iMac 5K, GL 2.1 fallback):
 1. Copy `dist/Mixxx Lite.zip` over, unzip, move `Mixxx Lite.app` to
    `/Applications`. It is ad-hoc signed, so the first launch may need
    right-click → Open.
-2. Settings live in `~/Library/Application Support/Mixxx Lite/` (separate from
-   any full Mixxx install).
+2. Settings and the library database live in the macOS container path
+   `~/Library/Containers/org.mixxx.mixxx/Data/Library/Application Support/Mixxx/`
+   (hardcoded in `Sandbox::migrateOldSettings()`). This is separate from the
+   legacy `~/Library/Application Support/Mixxx` folder and from the full app.
 3. First run asks for a music folder. Pick the folder that contains the Serato
    `_Serato_` directory so the Serato crates can be imported.
 4. Verify: two decks, no sampler/effect/mic racks, Simple waveform, cue at
@@ -212,10 +217,11 @@ effects engine, key/beat preference pages.
 | Serato crates | `[Config] ShowSeratoLibrary = 1` (default) |
 | No samplers | `MIXXX_LITE` skips all sampler players; the rack is removed |
 
-Settings directory (separate from the installed full Mixxx):
+Settings and database (macOS container path, separate from the installed full
+Mixxx and from the legacy `~/Library/Application Support/Mixxx`):
 
 ```text
-~/Library/Application Support/Mixxx Lite/
+~/Library/Containers/org.mixxx.mixxx/Data/Library/Application Support/Mixxx/
 ```
 
 ## Commands
@@ -231,8 +237,8 @@ Settings directory (separate from the installed full Mixxx):
 # launch a throwaway copy and verify 2 decks / 0 samplers / Serato / RSS
 ./dev/smoke-test.sh
 
-# run with explicit settings
-"dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" --settings-path "$HOME/Library/Application Support/Mixxx Lite"
+# run with explicit settings (overrides the macOS container default)
+"dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" --settings-path /tmp/mixxx-lite-settings
 
 # inspect binary compatibility
 otool -l "dist/Mixxx Lite.app/Contents/MacOS/Mixxx Lite" | grep -A4 LC_BUILD_VERSION
