@@ -29,6 +29,7 @@ macOS 11+.
 
 - Two decks
 - Library with crates, including **Serato library/crate import**
+- Session **History** with playlist export (right-click → Export Playlist)
 - One progress waveform per deck
 - Cue at the start of the loaded track
 - Vinyl/timecode control (DVS)

@@ -129,13 +129,18 @@ Prefer **inert UI over deletion** where removal is entangled:
       Simple waveform (falls back to RGB on a GL 2.1 context), sampler/effect/
       mic racks hidden, vinyl control shown.
 - [x] Smoke test passed on the build host: visible window, LateNight parsed,
-      Serato tables, 2 waveform widgets, no Channel3/4 players, no samplers,
-      resources loaded from inside the app.
+      Serato tables, a History session row, 2 waveform widgets, no Channel3/4
+      players, no samplers, resources loaded from inside the app.
 - [x] UI prune: removed the effect/sampler/mic racks, deck 3-4 singletons,
       4-deck mixer/waveforms, sampler/effect settings and their toolbar
       entries, and trimmed the toolbar and library sidebar (AutoDJ,
-      Recordings, History, non-Serato importers). Packaged app footprint fell
+      Recordings, non-Serato importers). Packaged app footprint fell
       from ~355 MB to **~227–233 MB** (RSS ~420 MB → ~300 MB) on the host.
+- [x] History re-enabled (it was removed with the sidebar prune). It is only
+      a sidebar model plus one insert per track load, on the library thread.
+      Measured on the host: 297.7 MB RSS / 229 MB footprint with one session;
+      290.9 MB / 222 MB with 2,000 synthetic sessions, i.e. no measurable
+      cost. Sessions can be exported with right-click → Export Playlist.
 - [x] Only the dark `LateNight` skin ships; Deere, Shade, Tango and the
       64-sampler variants were removed.
 - [x] Tested on the Air (macOS 12.2) by the user: runs well for the intended
@@ -144,21 +149,21 @@ Prefer **inert UI over deletion** where removal is entangled:
 - [ ] Long-run checks if they come up: sleep/wake, multi-hour sets, large
       crate/serato re-import.
 - [ ] Next engine cuts: EffectsManager/effect units, RecordingManager,
-      AutoDJ processor, analysis scheduler. The corresponding UI and library
-      features are already gone.
+      analysis scheduler. The corresponding UI and library features are
+      already gone.
 
-## Current artifact (2026-12-05)
+## Current artifact (2027-01-01)
 
 ```text
 dist/Mixxx Lite.app          147 MB
-dist/Mixxx Lite.zip           52 MB
-sha256 994f1676e4f8caf3148542f6fda10f2aa7f76941b555917ceb3a4fe42999d94f
+dist/Mixxx Lite.zip           53 MB
+sha256 53c952a0c780c5eaa6c730fe841cd0c3bec26f4d5f48ccad7b0a5145b34ba1a8
 ```
 
 Baseline on the build host (iMac 5K, GL 2.1 fallback):
-**~300 MB RSS / ~233 MB physical footprint** after startup, down from
-~420 MB RSS / ~355 MB before the UI prune. Expect lower on the Air's
-1440×900 non-Retina display.
+**~298 MB RSS / ~229 MB physical footprint** after startup with History
+enabled, down from ~420 MB RSS / ~355 MB before the UI prune. Expect lower on
+the Air's 1440×900 non-Retina display.
 
 ## Handoff: testing on the Air
 
@@ -173,9 +178,12 @@ Baseline on the build host (iMac 5K, GL 2.1 fallback):
    `_Serato_` directory so the Serato crates can be imported.
 4. Verify: two decks, no sampler/effect/mic racks, Simple waveform, cue at
    0:00 on load (`[Controls] CueRecall = 1`).
-5. Vinyl control: Preferences → Vinyl Control, select the Flux Go inputs,
+5. History: a session is created per launch. Play a track, then right-click
+   the session under History → **Export Playlist** to confirm `.m3u8` export.
+   The Air's database already contains one session from 2026-12-04.
+6. Vinyl control: Preferences → Vinyl Control, select the Flux Go inputs,
    absolute mode; confirm the DVS signal meters move.
-6. Watch Activity Monitor RSS while playing two tracks. If it is tight on
+7. Watch Activity Monitor RSS while playing two tracks. If it is tight on
    4 GB, the next cut is the effects engine/manager and recording manager.
 
 ## Previous plan (completed)
