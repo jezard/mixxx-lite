@@ -145,9 +145,16 @@ Prefer **inert UI over deletion** where removal is entangled:
       64-sampler variants were removed.
 - [x] Tested on the Air (macOS 12.2) by the user: runs well for the intended
       2-deck DVS workflow, ~230 MB idle vs ~1.29 GB for the Serato app.
+- [x] History export tested on the Air after re-enabling it: the 2027-01-01
+      session exported to `.m3u`, `.pls` and `.csv`. Prefer `.m3u8` for
+      libraries with non-ASCII paths; plain `.m3u` falls back to ISO-8859-1
+      and URL-encodes those paths.
 - [x] User decided to stop memory work at this point and keep the build.
 - [ ] Long-run checks if they come up: sleep/wake, multi-hour sets, large
-      crate/serato re-import.
+      crate/serato re-import, and a one-off audio blip heard on the first
+      deck load after launch (not reproduced; likely one-time shader/texture
+      or decoder warm-up). If it recurs, check the log for underruns and
+      raise the audio buffer.
 - [ ] Next engine cuts: EffectsManager/effect units, RecordingManager,
       analysis scheduler. The corresponding UI and library features are
       already gone.
