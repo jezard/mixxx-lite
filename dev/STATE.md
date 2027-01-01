@@ -135,8 +135,11 @@ Prefer **inert UI over deletion** where removal is entangled:
       from ~355 MB to **~227–233 MB** (RSS ~420 MB → ~300 MB) on the host.
 - [x] Only the dark `LateNight` skin ships; Deere, Shade, Tango and the
       64-sampler variants were removed.
-- [ ] Test on the Air (macOS 12.2): audio, DVS with Flux, cue at 0:00,
-      Serato crates, sleep/wake.
+- [x] Tested on the Air (macOS 12.2) by the user: runs well for the intended
+      2-deck DVS workflow, ~230 MB idle vs ~1.29 GB for the Serato app.
+- [x] User decided to stop memory work at this point and keep the build.
+- [ ] Long-run checks if they come up: sleep/wake, multi-hour sets, large
+      crate/serato re-import.
 - [ ] Next engine cuts: EffectsManager/effect units, RecordingManager,
       AutoDJ processor, analysis scheduler. The corresponding UI and library
       features are already gone.
