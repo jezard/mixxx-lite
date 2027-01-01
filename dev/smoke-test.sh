@@ -115,6 +115,9 @@ check "only the LateNight skin is bundled" \
      [ -d "$APP/Contents/Resources/skins/LateNight" ] && echo 1 || echo 0)"
 check "Serato tables created" \
   "$(has 'Creating Serato library table')"
+check "History session is created" \
+  "$([ "$(sqlite3 "$SETTINGS/mixxxdb.sqlite" \
+        'SELECT COUNT(*) FROM Playlists WHERE hidden = 2;' 2>/dev/null)" -ge 1 ] && echo 1 || echo 0)"
 check "exactly 2 waveform templates" \
   "$([ "$(scount 'Template src="skins:LateNight/waveform.xml"' "$SKIN/waveforms_container.xml")" -eq 2 ] && echo 1 || echo 0)"
 check "no deck 3/4 waveform templates" \

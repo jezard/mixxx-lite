@@ -138,9 +138,12 @@ Library::Library(
 
 #ifndef MIXXX_LITE
     addFeature(new RecordingFeature(this, m_pConfig, pRecordingManager));
-
-    addFeature(new SetlogFeature(this, UserSettingsPointer(m_pConfig)));
 #endif
+
+    // History/session logging is cheap: one insert per track load, on the
+    // library thread. Keep it enabled so a session can be exported as a
+    // playlist (right-click -> Export Playlist).
+    addFeature(new SetlogFeature(this, UserSettingsPointer(m_pConfig)));
 
     m_pAnalysisFeature = new AnalysisFeature(this, m_pConfig);
     connect(m_pPlaylistFeature,
